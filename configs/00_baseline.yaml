@@ -9,7 +9,7 @@ run:
   llm_agent: ollama_chat/qwen3.5:4b-q4_K_M
   llm_args_agent: {temperature: 0, num_ctx: 16384, think: false}
   llm_user: ollama_chat/qwen3.5:9b-q4_K_M
-  llm_args_user: {temperature: 0, num_ctx: 16384, num_gpu: 0, think: false}
+  llm_args_user: {temperature: 0, num_ctx: 8192, num_gpu: 0, think: false}
 judge:
   model: ollama_chat/phi4:14b
   args: {temperature: 0, num_ctx: 16384, format: json}
