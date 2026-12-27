@@ -1,0 +1,15 @@
+# The benchmark's own agent with a small local model. Every later step is compared with this.
+run:
+  domain: retail
+  task_split_name: train
+  num_trials: 1
+  max_concurrency: 1
+  seed: 300
+  agent: llm_agent
+  llm_agent: ollama_chat/qwen3.5:4b-q4_K_M
+  llm_args_agent: {temperature: 0, num_ctx: 16384, think: false}
+  llm_user: ollama_chat/qwen3.5:9b-q4_K_M
+  llm_args_user: {temperature: 0, num_ctx: 16384, num_gpu: 0, think: false}
+judge:
+  model: ollama_chat/phi4:14b
+  args: {temperature: 0, num_ctx: 16384, format: json}

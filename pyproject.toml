@@ -1,0 +1,28 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "tau-support-agent"
+version = "0.1.0"
+description = "A customer support agent on tau-bench retail, with a code-enforced safety gate"
+readme = "README.md"
+requires-python = ">=3.12,<3.14"
+dependencies = ["pyyaml>=6.0.2"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.8"]
+
+[project.scripts]
+tau-support-run = "tau_support.run:main"
+tau-support-report = "tau_support.report:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/tau_support"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
