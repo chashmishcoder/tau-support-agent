@@ -9,6 +9,8 @@ from collections import Counter, defaultdict
 from math import comb
 from statistics import mean, median
 
+from tau_support.judge import pending_checks
+
 RETAIL_WRITES = frozenset(
     {
         "cancel_pending_order",
@@ -122,6 +124,8 @@ def summarize(results: dict, task_ids: set[str] | None = None) -> dict:
     sims = [s for s in results["simulations"] if task_ids is None or str(s["task_id"]) in task_ids]
     if not sims:
         raise ValueError("No conversations match the selection")
+    if any(pending_checks(s) for s in sims):
+        raise ValueError("Some checks are not judged yet; run tau-support-judge first")
 
     by_task: dict[str, list[bool]] = defaultdict(list)
     wrong = missed = infrastructure = 0

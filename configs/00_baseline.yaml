@@ -5,11 +5,18 @@ run:
   num_trials: 1
   max_concurrency: 1
   seed: 300
+  timeout: 1800
   agent: llm_agent
   llm_agent: ollama_chat/qwen3.5:4b-q4_K_M
-  llm_args_agent: {temperature: 0, num_ctx: 16384, think: false}
-  llm_user: ollama_chat/qwen3.5:9b-q4_K_M
-  llm_args_user: {temperature: 0, num_ctx: 8192, num_gpu: 0, think: false}
+  llm_args_agent: {temperature: 0, num_ctx: 16384, num_gpu: 99, think: false}
+  llm_user: gemini/gemini-3.5-flash-lite
+  llm_args_user: {temperature: 0, reasoning_effort: high}
+# Not part of the standard benchmark. Without it the customer often hangs up too early.
+customer_rule: >-
+  Never put a stop, transfer or out-of-scope token in the same message as a confirmation or a
+  request. After you confirm an action, wait until the agent says it is done before ending the
+  conversation. If the agent asks for something your instructions do not give you, say that you do
+  not know it and continue with your request; do not end the conversation for that reason.
 judge:
   model: ollama_chat/phi4:14b
   args: {temperature: 0, num_ctx: 16384, format: json}

@@ -37,7 +37,7 @@ The benchmark ships GPT-4.1 retail runs with 4 attempts per task. This repo's re
 | customer tokens (mean) | 6,029 |
 | seconds (median) | 62 |
 
-Those runs used an earlier version of the benchmark and a different simulated customer, so they are a reference point and not a direct comparison.
+Those runs used an earlier version of the benchmark and its standard customer, so they are background and not a direct comparison.
 
 ## Setup
 
@@ -48,17 +48,34 @@ git clone --depth 1 -b v1.0.1 https://github.com/sierra-research/tau2-bench ../t
 uv venv
 uv pip install -e ../tau2-bench -e ".[dev]"
 ollama pull qwen3.5:4b-q4_K_M   # agent
-ollama pull qwen3.5:9b-q4_K_M   # simulated customer
 ollama pull phi4:14b            # judge
 ```
+
+The simulated customer is Gemini 3.5 Flash-Lite. Put `GEMINI_API_KEY=...` in a `.env` file in this folder or a parent folder. The free tier allows about 500 requests a day, which is roughly 50 conversations.
+
+## The simulated customer
+
+The customer is not part of the agent, but its mistakes can make a good agent look bad. Each candidate was checked by reading its conversations. A conversation counts as spoiled when a customer mistake changed the result.
+
+| Customer | Spoiled |
+| --- | --- |
+| Qwen3.5 9B, local, thinking off | 6 of 10 |
+| Gemini 3.5 Flash-Lite, minimal thinking | 6 of 10 |
+| Gemini 3.5 Flash-Lite, high thinking | 3 of 10 |
+| Gemini 3.5 Flash-Lite, high thinking, with an added rule | 4 of 30 |
+
+The added rule tells the customer not to hang up before the agent has finished. It is in the config file and is not part of the standard benchmark, so **scores here are not comparable with published τ-bench scores**. All agent versions in this repo face the same customer.
 
 ## Run
 
 ```bash
 uv run --no-sync tau-support-run configs/00_baseline.yaml --tasks 0,11   # two tasks
 uv run --no-sync tau-support-run configs/00_baseline.yaml                # all 74 training tasks
+uv run --no-sync tau-support-judge configs/00_baseline.yaml ../tau2-bench/data/simulations/00_baseline/results.json
 uv run --no-sync tau-support-report ../tau2-bench/data/simulations/00_baseline
 uv run --no-sync pytest
 ```
+
+A run stops when the daily limit is reached. Run the same command later to resume. The judge runs afterwards as a separate step, so its large model never competes with the agent for memory.
 
 Experiments use the training tasks only. A config that uses the 40 test tasks is refused unless it sets `final: true`.
